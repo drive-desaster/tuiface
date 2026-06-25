@@ -69,6 +69,49 @@
     "items": [
       {
         "type": "heading",
+        "defaultValue": "Weather"
+      },
+      {
+        "type": "select",
+        "messageKey": "WEATHER_MODE",
+        "defaultValue": "0",
+        "label": "Refresh mode",
+        "options": [
+          {
+            "label": "Auto — phone GPS, every 30 min",
+            "value": "0"
+          },
+          {
+            "label": "Daily — phone GPS, once a day at set time",
+            "value": "1"
+          },
+          {
+            "label": "Manual — fixed city, refresh daily",
+            "value": "2"
+          }
+        ]
+      },
+      {
+        "type": "input",
+        "messageKey": "WEATHER_TIME",
+        "defaultValue": "07:00",
+        "label": "Daily fetch time (HH:MM, 24h)",
+        "description": "Used by Daily and Manual modes. Invalid times fall back to 07:00."
+      },
+      {
+        "type": "input",
+        "messageKey": "WEATHER_LOCATION",
+        "defaultValue": "",
+        "label": "Manual location (city name)",
+        "description": "Used by Manual mode only. Resolved via Open-Meteo Geocoding; cached locally so it's only looked up when you change it."
+      }
+    ]
+  },
+  {
+    "type": "section",
+    "items": [
+      {
+        "type": "heading",
         "defaultValue": "Layout Settings"
       },
       {
@@ -98,10 +141,6 @@
             "value": "6"
           },
           {
-            "label": "Battery",
-            "value": "0"
-          },
-          {
             "label": "Bluetooth Status",
             "value": "9"
           },
@@ -120,6 +159,10 @@
           {
             "label": "AQI / UV Index (next 12h max)",
             "value": "18"
+          },
+          {
+            "label": "Battery",
+            "value": "0"
           }
         ]
       },
@@ -150,10 +193,6 @@
             "value": "6"
           },
           {
-            "label": "Battery",
-            "value": "0"
-          },
-          {
             "label": "Bluetooth Status",
             "value": "9"
           },
@@ -172,6 +211,10 @@
           {
             "label": "AQI / UV Index (next 12h max)",
             "value": "18"
+          },
+          {
+            "label": "Battery",
+            "value": "0"
           }
         ]
       },
@@ -198,10 +241,6 @@
             "value": "6"
           },
           {
-            "label": "Battery",
-            "value": "0"
-          },
-          {
             "label": "Bluetooth Status",
             "value": "9"
           },
@@ -216,6 +255,10 @@
           {
             "label": "UV Index (next 12h max)",
             "value": "17"
+          },
+          {
+            "label": "Battery",
+            "value": "0"
           }
         ]
       },
@@ -242,10 +285,6 @@
             "value": "6"
           },
           {
-            "label": "Battery",
-            "value": "0"
-          },
-          {
             "label": "Bluetooth Status",
             "value": "9"
           },
@@ -260,6 +299,10 @@
           {
             "label": "UV Index (next 12h max)",
             "value": "17"
+          },
+          {
+            "label": "Battery",
+            "value": "0"
           }
         ]
       },
@@ -286,10 +329,6 @@
             "value": "6"
           },
           {
-            "label": "Battery",
-            "value": "0"
-          },
-          {
             "label": "Bluetooth Status",
             "value": "9"
           },
@@ -304,6 +343,10 @@
           {
             "label": "UV Index (next 12h max)",
             "value": "17"
+          },
+          {
+            "label": "Battery",
+            "value": "0"
           }
         ]
       }

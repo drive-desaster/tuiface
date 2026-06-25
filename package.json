@@ -27,6 +27,9 @@
     "messageKeys": [
       "WEATHER_TEMP",
       "WEATHER_COND",
+      "WEATHER_MODE",
+      "WEATHER_TIME",
+      "WEATHER_LOCATION",
       "SETTINGS_THEME",
       "SETTINGS_UNITS",
       "SETTINGS_DATE_FORMAT",

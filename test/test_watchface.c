@@ -282,6 +282,88 @@ void test_format_date_string_should_handle_all_configurations(void) {
   TEST_ASSERT_EQUAL_STRING("TUE JUNE 9th, 2026", buf);
 }
 
+// format_date_string format 2 derives the day suffix from a small
+// ordinal table; pin every branch so a future tweak (e.g. switching
+// to strftime's %e) can't silently regress any day.
+void test_format_date_string_format_2_should_pick_correct_ordinal_suffix(void) {
+  struct tm tick_time;
+  memset(&tick_time, 0, sizeof(tick_time));
+  tick_time.tm_mon = 5;     // June
+  tick_time.tm_year = 126;  // 2026
+  tick_time.tm_wday = 2;    // Tuesday
+  char buf[64];
+
+  // 1st / 2nd / 3rd: tens digit not 1
+  tick_time.tm_mday = 1;
+  format_date_string(2, &tick_time, buf, sizeof(buf));
+  TEST_ASSERT_EQUAL_STRING("TUE JUNE 1st, 2026", buf);
+
+  tick_time.tm_mday = 2;
+  format_date_string(2, &tick_time, buf, sizeof(buf));
+  TEST_ASSERT_EQUAL_STRING("TUE JUNE 2nd, 2026", buf);
+
+  tick_time.tm_mday = 3;
+  format_date_string(2, &tick_time, buf, sizeof(buf));
+  TEST_ASSERT_EQUAL_STRING("TUE JUNE 3rd, 2026", buf);
+
+  // 4th-10th: default branch
+  for (int day = 4; day <= 10; day++) {
+    tick_time.tm_mday = day;
+    format_date_string(2, &tick_time, buf, sizeof(buf));
+    char expected[64];
+    snprintf(expected, sizeof(expected), "TUE JUNE %dth, 2026", day);
+    TEST_ASSERT_EQUAL_STRING(expected, buf);
+  }
+
+  // 11th / 12th / 13th: the special case in ordinal_suffix that
+  // overrides the last-digit rule.
+  for (int day = 11; day <= 13; day++) {
+    tick_time.tm_mday = day;
+    format_date_string(2, &tick_time, buf, sizeof(buf));
+    char expected[64];
+    snprintf(expected, sizeof(expected), "TUE JUNE %dth, 2026", day);
+    TEST_ASSERT_EQUAL_STRING(expected, buf);
+  }
+
+  // 21st / 22nd / 23rd: tens digit not 1, ones digit matches
+  tick_time.tm_mday = 21;
+  format_date_string(2, &tick_time, buf, sizeof(buf));
+  TEST_ASSERT_EQUAL_STRING("TUE JUNE 21st, 2026", buf);
+
+  tick_time.tm_mday = 22;
+  format_date_string(2, &tick_time, buf, sizeof(buf));
+  TEST_ASSERT_EQUAL_STRING("TUE JUNE 22nd, 2026", buf);
+
+  tick_time.tm_mday = 23;
+  format_date_string(2, &tick_time, buf, sizeof(buf));
+  TEST_ASSERT_EQUAL_STRING("TUE JUNE 23rd, 2026", buf);
+
+  // 31st: last-digit rule, tens digit 3
+  tick_time.tm_mday = 31;
+  format_date_string(2, &tick_time, buf, sizeof(buf));
+  TEST_ASSERT_EQUAL_STRING("TUE JUNE 31st, 2026", buf);
+}
+
+// Unknown format codes are a no-op — the watch keeps rendering the
+// previous date string instead of crashing. Pin the behavior so the
+// buffer is left untouched.
+void test_format_date_string_unknown_format_leaves_buffer_untouched(void) {
+  char buf[64];
+  struct tm tick_time;
+  memset(&tick_time, 0, sizeof(tick_time));
+  tick_time.tm_mday = 9;
+  tick_time.tm_mon = 5;
+  tick_time.tm_year = 126;
+  tick_time.tm_wday = 2;
+
+  strcpy(buf, "untouched");
+  format_date_string(99, &tick_time, buf, sizeof(buf));
+  TEST_ASSERT_EQUAL_STRING("untouched", buf);
+
+  format_date_string(-1, &tick_time, buf, sizeof(buf));
+  TEST_ASSERT_EQUAL_STRING("untouched", buf);
+}
+
 void test_get_source_data_should_format_aqi_and_uv(void) {
   char buf[16];
 
@@ -653,6 +735,8 @@ int main(void) {
   RUN_TEST(test_get_source_color_should_return_appropriate_colors);
   RUN_TEST(test_determine_theme_should_handle_all_configurations);
   RUN_TEST(test_format_date_string_should_handle_all_configurations);
+  RUN_TEST(test_format_date_string_format_2_should_pick_correct_ordinal_suffix);
+  RUN_TEST(test_format_date_string_unknown_format_leaves_buffer_untouched);
   RUN_TEST(test_weather_cache_should_round_trip_when_fresh);
   RUN_TEST(test_weather_cache_should_reject_missing_or_stale_data);
   RUN_TEST(test_weather_cache_should_keep_values_at_edge_of_window);

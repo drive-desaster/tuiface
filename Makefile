@@ -5,7 +5,7 @@ FORMAT_SRCS = $(wildcard src/c/*.c src/c/*.h) \
               src/pkjs/index.js \
               test/test_watchface.c test/pebble_mock.c test/pebble.h
 
-JS_TESTS = test-js/weather-mode.test.js
+JS_TESTS = test-js/weather-mode.test.js test-js/weather-fetch.test.js
 
 .PHONY: format format-check test test-c test-js build
 

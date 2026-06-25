@@ -24,8 +24,8 @@ var MODE_DAILY = '1';
 var MODE_MANUAL = '2';
 
 // localStorage keys for daily-mode bookkeeping.
-var LS_DAILY_FETCH_DATE = 'weather-daily-fetch-date';   // YYYY-M-D of last fetch
-var LS_MANUAL_COORDS = 'weather-manual-coords';         // {query, lat, lon, name}
+var LS_DAILY_FETCH_DATE = 'weather-daily-fetch-date';  // YYYY-M-D of last fetch
+var LS_MANUAL_COORDS = 'weather-manual-coords';        // {query, lat, lon, name}
 
 // Timer handle for the scheduled daily fetch (Daily / Manual modes).
 var dailyFetchTimer = null;
@@ -81,17 +81,11 @@ function readClaySettings() {
   }
 }
 
-function getMode() {
-  return readClaySettings()['WEATHER_MODE'] || MODE_AUTO;
-}
+function getMode() { return readClaySettings()['WEATHER_MODE'] || MODE_AUTO; }
 
-function getDailyTime() {
-  return readClaySettings()['WEATHER_TIME'] || '07:00';
-}
+function getDailyTime() { return readClaySettings()['WEATHER_TIME'] || '07:00'; }
 
-function getManualLocation() {
-  return (readClaySettings()['WEATHER_LOCATION'] || '').trim();
-}
+function getManualLocation() { return (readClaySettings()['WEATHER_LOCATION'] || '').trim(); }
 
 // --- Daily-mode bookkeeping ---
 
@@ -158,8 +152,9 @@ function scheduleDailyFetch() {
   var delay = msUntilNextHHMM(t);
   var mins = Math.round(delay / 60000);
   var next = new Date(Date.now() + delay);
-  console.log('Scheduling next daily fetch in ' + mins + 'min (target ' + t +
-              ', at ' + next.toISOString() + ')');
+  console.log(
+      'Scheduling next daily fetch in ' + mins + 'min (target ' + t + ', at ' + next.toISOString() +
+      ')');
   dailyFetchTimer = setTimeout(function() {
     console.log('Daily fetch timer fired');
     // force=true bypasses the alreadyFetchedToday gate; the timer itself is
@@ -185,23 +180,25 @@ function readManualCoordsCache(query) {
     if (c && c.query === query && typeof c.lat === 'number' && typeof c.lon === 'number') {
       return c;
     }
-  } catch (e) {}
+  } catch (e) {
+  }
   return null;
 }
 
 function writeManualCoordsCache(query, lat, lon, name) {
   try {
-    localStorage.setItem(LS_MANUAL_COORDS, JSON.stringify({
-      query: query, lat: lat, lon: lon, name: name || query, savedAt: Date.now()
-    }));
+    localStorage.setItem(
+        LS_MANUAL_COORDS,
+        JSON.stringify(
+            {query: query, lat: lat, lon: lon, name: name || query, savedAt: Date.now()}));
   } catch (e) {
     console.log('Error writing manual coords cache: ' + e);
   }
 }
 
 function geocodeLocation(query, callback) {
-  var url = 'https://geocoding-api.open-meteo.com/v1/search?name=' +
-            encodeURIComponent(query) + '&count=1&language=en&format=json';
+  var url = 'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(query) +
+      '&count=1&language=en&format=json';
   var xhr = new XMLHttpRequest();
   xhr.onload = function() {
     if (xhr.status === 200) {
@@ -241,8 +238,9 @@ function resolveCoords(callback) {
     }
     var cached = readManualCoordsCache(query);
     if (cached) {
-      console.log('Manual coords cache hit for "' + query + '" → ' +
-                  cached.lat + ',' + cached.lon + ' (' + cached.name + ')');
+      console.log(
+          'Manual coords cache hit for "' + query + '" → ' + cached.lat + ',' + cached.lon + ' (' +
+          cached.name + ')');
       callback(null, cached.lat, cached.lon);
       return;
     }
@@ -261,14 +259,10 @@ function resolveCoords(callback) {
 
   // Auto and Daily: phone GPS.
   navigator.geolocation.getCurrentPosition(
-    function(position) {
-      callback(null, position.coords.latitude, position.coords.longitude);
-    },
-    function(err) {
-      callback(new Error('geolocation: ' + (err.message || ('code ' + err.code))));
-    },
-    {timeout: 15000, maximumAge: 60000}
-  );
+      function(position) { callback(null, position.coords.latitude, position.coords.longitude); },
+      function(
+          err) { callback(new Error('geolocation: ' + (err.message || ('code ' + err.code)))); },
+      {timeout: 15000, maximumAge: 60000});
 }
 
 // --- Weather fetch (URL build, parse, AQI) ---
@@ -340,22 +334,12 @@ function doWeatherFetch(lat, lon, tempUnit, attempt) {
           }
 
           sendWeatherDict(
-              {
-                'WEATHER_TEMP': temp,
-                'WEATHER_COND': cond,
-                'WEATHER_AQI': aqi,
-                'WEATHER_UV': uv
-              },
+              {'WEATHER_TEMP': temp, 'WEATHER_COND': cond, 'WEATHER_AQI': aqi, 'WEATHER_UV': uv},
               'Weather, AQI & UV');
         };
         aqiXhr.onerror = function() {
           sendWeatherDict(
-              {
-                'WEATHER_TEMP': temp,
-                'WEATHER_COND': cond,
-                'WEATHER_AQI': -1,
-                'WEATHER_UV': uv
-              },
+              {'WEATHER_TEMP': temp, 'WEATHER_COND': cond, 'WEATHER_AQI': -1, 'WEATHER_UV': uv},
               'Weather & UV (no AQI)');
         };
         aqiXhr.ontimeout = aqiXhr.onerror;
@@ -422,8 +406,7 @@ function sendCachedPayload() {
     return;
   }
   Pebble.sendAppMessage(
-      cached,
-      function(e) { console.log('Cached weather sent successfully!'); },
+      cached, function(e) { console.log('Cached weather sent successfully!'); },
       function(e) { console.log('Error sending cached: ' + JSON.stringify(e)); });
 }
 
@@ -480,10 +463,10 @@ Pebble.addEventListener('webviewclosed', function(e) {
   var mode = getMode();
 
   if (mode === MODE_DAILY || mode === MODE_MANUAL) {
-    scheduleDailyFetch();   // reschedule with the (possibly new) time
-    getWeather(0, true);    // force a fetch with the new settings now
+    scheduleDailyFetch();  // reschedule with the (possibly new) time
+    getWeather(0, true);   // force a fetch with the new settings now
   } else {
     cancelDailyFetch();
-    getWeather();           // immediate GPS fetch
+    getWeather();  // immediate GPS fetch
   }
 });
